@@ -1,0 +1,354 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LME Time Tracker - Manage</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet">
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg">
+  <div class="container-fluid px-4">
+    <a class="navbar-brand" href="{{ url_for('dashboard') }}">
+      <i class="bi bi-clock-history me-2"></i>LME Time Tracker
+    </a>
+    <div class="d-flex align-items-center gap-3">
+      <a href="{{ url_for('dashboard') }}" class="nav-link active"><i class="bi bi-speedometer2 me-1"></i>Dashboard</a>
+      <span class="text-white-50">|</span>
+      <span class="nav-link"><i class="bi bi-person-circle me-1"></i>{{ login_id }}</span>
+      <a href="{{ url_for('logout') }}" class="nav-link"><i class="bi bi-box-arrow-right me-1"></i>Logout</a>
+    </div>
+  </div>
+</nav>
+
+<div class="container-fluid px-4 py-4">
+  <div id="alertBox"></div>
+
+  <div class="row g-4">
+
+    <!-- ===== Records Section ===== -->
+    <div class="col-12">
+      <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <span><i class="bi bi-journal-text me-2"></i>Time Records</span>
+          <button class="btn btn-light btn-sm" onclick="openRecordModal()">
+            <i class="bi bi-plus-circle me-1"></i>Add Record
+          </button>
+        </div>
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-hover mb-0" id="recordsTable">
+              <thead>
+                <tr>
+                  <th>Date</th><th>Category</th><th>Sub-category</th>
+                  <th class="text-end">Minutes</th><th>Notes</th><th class="text-center">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="recordsTbody">
+                <tr><td colspan="6" class="text-center text-muted py-3">Loading...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== Categories Section ===== -->
+    <div class="col-lg-6">
+      <div class="card h-100">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <span><i class="bi bi-tags me-2"></i>Time Categories</span>
+          <button class="btn btn-light btn-sm" onclick="openCatModal()">
+            <i class="bi bi-plus-circle me-1"></i>Add Category
+          </button>
+        </div>
+        <div class="card-body p-0">
+          <div class="table-responsive">
+            <table class="table table-hover mb-0">
+              <thead><tr><th>Category</th><th>Parent</th><th class="text-center">Actions</th></tr></thead>
+              <tbody id="catsTbody">
+                <tr><td colspan="3" class="text-center text-muted py-3">Loading...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== Record Modal ===== -->
+<div class="modal fade" id="recordModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title" id="recordModalTitle">Add Record</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="recordId">
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Date</label>
+          <input type="date" id="recDate" class="form-control" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Category</label>
+          <select id="recCategory" class="form-select" onchange="updateSubCats()" required>
+            <option value="">-- Select Category --</option>
+          </select>
+        </div>
+        <div class="mb-3" id="subCatRow" style="display:none">
+          <label class="form-label fw-semibold">Sub-category</label>
+          <select id="recSubCategory" class="form-select">
+            <option value="">-- None --</option>
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Minutes</label>
+          <input type="number" id="recMinutes" class="form-control" min="1" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Notes</label>
+          <textarea id="recNotes" class="form-control" rows="2"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn btn-primary" onclick="saveRecord()">Save</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Category Modal ===== -->
+<div class="modal fade" id="catModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title" id="catModalTitle">Add Category</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="catId">
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Name</label>
+          <input type="text" id="catName" class="form-control" required>
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold">Parent Category (optional)</label>
+          <select id="catParent" class="form-select">
+            <option value="">-- Top Level --</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button class="btn btn-primary" onclick="saveCat()">Save</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+let allCategories = [];
+const recordModal = new bootstrap.Modal(document.getElementById('recordModal'));
+const catModal    = new bootstrap.Modal(document.getElementById('catModal'));
+
+function showAlert(msg, type='danger') {
+  document.getElementById('alertBox').innerHTML =
+    `<div class="alert alert-${type} alert-dismissible fade show">${msg}<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>`;
+}
+
+// ---- Records ----
+async function loadRecords() {
+  const today = new Date().toISOString().slice(0,10);
+  const firstOfYear = new Date(new Date().getFullYear(), 0, 1).toISOString().slice(0,10);
+  const resp = await fetch(`/api/records?from=${firstOfYear}&to=${today}`);
+  const rows = await resp.json();
+  const tbody = document.getElementById('recordsTbody');
+  if (!rows.length) {
+    tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-3">No records found.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = rows.map(r => `
+    <tr>
+      <td>${r.record_date}</td>
+      <td>${r.parent_name || r.category_name}</td>
+      <td>${r.parent_name ? r.category_name : ''}</td>
+      <td class="text-end">${r.minutes}</td>
+      <td class="text-muted small">${r.notes || ''}</td>
+      <td class="text-center">
+        <button class="btn btn-sm btn-outline-primary me-1" onclick="editRecord(${JSON.stringify(r).replace(/"/g,'&quot;')})">
+          <i class="bi bi-pencil"></i>
+        </button>
+        <button class="btn btn-sm btn-outline-danger" onclick="deleteRecord(${r.id})">
+          <i class="bi bi-trash"></i>
+        </button>
+      </td>
+    </tr>`).join('');
+}
+
+function openRecordModal(r = null) {
+  document.getElementById('recordModalTitle').textContent = r ? 'Edit Record' : 'Add Record';
+  document.getElementById('recordId').value    = r ? r.id : '';
+  document.getElementById('recDate').value     = r ? r.record_date : new Date().toISOString().slice(0,10);
+  document.getElementById('recMinutes').value  = r ? r.minutes : '';
+  document.getElementById('recNotes').value    = r ? (r.notes || '') : '';
+  populateCategorySelects(r);
+  recordModal.show();
+}
+
+function editRecord(r) { openRecordModal(r); }
+
+function populateCategorySelects(r = null) {
+  const topCats = allCategories.filter(c => !c.parent_id);
+  const recCat  = document.getElementById('recCategory');
+  recCat.innerHTML = '<option value="">-- Select Category --</option>' +
+    topCats.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+
+  if (r) {
+    const catId = r.parent_id || r.category_id;
+    recCat.value = catId;
+    updateSubCats();
+    if (r.parent_id) {
+      document.getElementById('recSubCategory').value = r.category_id;
+    }
+  } else {
+    document.getElementById('subCatRow').style.display = 'none';
+  }
+}
+
+function updateSubCats() {
+  const parentId = parseInt(document.getElementById('recCategory').value);
+  const subs = allCategories.filter(c => c.parent_id === parentId);
+  const row   = document.getElementById('subCatRow');
+  const sel   = document.getElementById('recSubCategory');
+  if (subs.length) {
+    sel.innerHTML = '<option value="">-- None --</option>' +
+      subs.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+    row.style.display = '';
+  } else {
+    row.style.display = 'none';
+    sel.innerHTML = '';
+  }
+}
+
+async function saveRecord() {
+  const id       = document.getElementById('recordId').value;
+  const parentId = parseInt(document.getElementById('recCategory').value);
+  const subId    = parseInt(document.getElementById('recSubCategory').value);
+  const catId    = subId || parentId;
+  const body = {
+    category_id: catId,
+    minutes:     parseInt(document.getElementById('recMinutes').value),
+    record_date: document.getElementById('recDate').value,
+    notes:       document.getElementById('recNotes').value || null,
+  };
+  if (!body.category_id || !body.minutes || !body.record_date) {
+    showAlert('Please fill all required fields.'); return;
+  }
+  const url    = id ? `/api/records/${id}` : '/api/records';
+  const method = id ? 'PUT' : 'POST';
+  const resp   = await fetch(url, { method, headers: {'Content-Type':'application/json'}, body: JSON.stringify(body) });
+  const data   = await resp.json();
+  if (resp.ok) {
+    recordModal.hide();
+    loadRecords();
+    showAlert(id ? 'Record updated.' : 'Record added.', 'success');
+  } else {
+    showAlert(data.error || 'Failed to save record.');
+  }
+}
+
+async function deleteRecord(id) {
+  if (!confirm('Delete this record?')) return;
+  const resp = await fetch(`/api/records/${id}`, { method: 'DELETE' });
+  if (resp.ok) { loadRecords(); showAlert('Record deleted.', 'success'); }
+  else { const d = await resp.json(); showAlert(d.error || 'Delete failed.'); }
+}
+
+// ---- Categories ----
+async function loadCategories() {
+  const resp = await fetch('/api/categories');
+  allCategories = await resp.json();
+  renderCatTable();
+  populateCatParentSelect();
+}
+
+function renderCatTable() {
+  const tbody = document.getElementById('catsTbody');
+  if (!allCategories.length) {
+    tbody.innerHTML = '<tr><td colspan="3" class="text-center text-muted py-3">No categories.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = allCategories.map(c => `
+    <tr>
+      <td>${c.name}</td>
+      <td>${c.parent_name || '<span class="badge bg-primary">Top level</span>'}</td>
+      <td class="text-center">
+        <button class="btn btn-sm btn-outline-primary me-1" onclick="editCat(${JSON.stringify(c).replace(/"/g,'&quot;')})">
+          <i class="bi bi-pencil"></i>
+        </button>
+        <button class="btn btn-sm btn-outline-danger" onclick="deleteCat(${c.id})">
+          <i class="bi bi-trash"></i>
+        </button>
+      </td>
+    </tr>`).join('');
+}
+
+function populateCatParentSelect() {
+  const sel = document.getElementById('catParent');
+  const topLevel = allCategories.filter(c => !c.parent_id);
+  sel.innerHTML = '<option value="">-- Top Level --</option>' +
+    topLevel.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+}
+
+function openCatModal(c = null) {
+  document.getElementById('catModalTitle').textContent = c ? 'Edit Category' : 'Add Category';
+  document.getElementById('catId').value   = c ? c.id : '';
+  document.getElementById('catName').value = c ? c.name : '';
+  populateCatParentSelect();
+  document.getElementById('catParent').value = c && c.parent_id ? c.parent_id : '';
+  catModal.show();
+}
+
+function editCat(c) { openCatModal(c); }
+
+async function saveCat() {
+  const id   = document.getElementById('catId').value;
+  const name = document.getElementById('catName').value.trim();
+  const pid  = document.getElementById('catParent').value;
+  if (!name) { showAlert('Name is required.'); return; }
+  const body = { name, parent_id: pid ? parseInt(pid) : null };
+  const url    = id ? `/api/categories/${id}` : '/api/categories';
+  const method = id ? 'PUT' : 'POST';
+  const resp   = await fetch(url, { method, headers: {'Content-Type':'application/json'}, body: JSON.stringify(body) });
+  const data   = await resp.json();
+  if (resp.ok) {
+    catModal.hide();
+    loadCategories();
+    showAlert(id ? 'Category updated.' : 'Category added.', 'success');
+  } else {
+    showAlert(data.error || 'Failed to save category.');
+  }
+}
+
+async function deleteCat(id) {
+  if (!confirm('Delete this category?')) return;
+  const resp = await fetch(`/api/categories/${id}`, { method: 'DELETE' });
+  const data = await resp.json();
+  if (resp.ok) { loadCategories(); showAlert('Category deleted.', 'success'); }
+  else showAlert(data.error || 'Delete failed.');
+}
+
+// Init
+loadCategories();
+loadRecords();
+</script>
+</body>
+</html>

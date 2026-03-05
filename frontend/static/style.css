@@ -1,0 +1,104 @@
+﻿/* LME Time Tracker custom styles */
+:root {
+  --primary: #2c6fad;
+  --primary-dark: #1a4f7e;
+  --accent: #e8a020;
+  --bg: #f4f6fa;
+  --card-bg: #ffffff;
+  --text: #2d3748;
+  --muted: #718096;
+  --border: #e2e8f0;
+  --danger: #e53e3e;
+  --success: #38a169;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  min-height: 100vh;
+}
+
+/* Navbar */
+.navbar {
+  background: var(--primary) !important;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+.navbar-brand {
+  font-weight: 700;
+  font-size: 1.3rem;
+  color: #fff !important;
+  letter-spacing: 0.5px;
+}
+.nav-link { color: rgba(255,255,255,0.85) !important; }
+.nav-link:hover, .nav-link.active { color: #fff !important; }
+
+/* Cards */
+.card {
+  border: none;
+  border-radius: 10px;
+  box-shadow: 0 1px 6px rgba(0,0,0,0.08);
+}
+.card-header {
+  background: var(--primary);
+  color: #fff;
+  font-weight: 600;
+  border-radius: 10px 10px 0 0 !important;
+  padding: 0.75rem 1.25rem;
+}
+
+/* Tables */
+.table th {
+  background: #edf2f7;
+  color: var(--text);
+  font-weight: 600;
+  border-bottom: 2px solid var(--border);
+}
+.table td { vertical-align: middle; }
+
+/* Buttons */
+.btn-primary {
+  background: var(--primary);
+  border-color: var(--primary);
+}
+.btn-primary:hover {
+  background: var(--primary-dark);
+  border-color: var(--primary-dark);
+}
+.btn-accent {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.btn-accent:hover { background: #c98a18; color: #fff; }
+
+/* Stat month pill */
+.month-label {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 20px;
+  background: var(--primary);
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+/* Login page */
+.login-wrapper {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+}
+.login-card {
+  width: 380px;
+  border-radius: 14px;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.22);
+}
+.login-card .card-header {
+  border-radius: 14px 14px 0 0 !important;
+  text-align: center;
+  font-size: 1.2rem;
+  padding: 1rem;
+}
